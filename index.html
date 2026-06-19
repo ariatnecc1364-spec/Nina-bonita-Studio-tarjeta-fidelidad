@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Niña Bonita Studio - Loyalty Card</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-beige: #F9F6F0;
+            --card-beige: #F3ECE1;
+            --cafe-claro: #D4C3B3;
+            --cafe-medio: #A38A75;
+            --cafe-oscuro: #5C4B41;
+            --rosa-girly: #EAA89B;
+            --blanco: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-beige);
+            color: var(--cafe-oscuro);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            margin-top: 20px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 600;
+            color: var(--cafe-oscuro);
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: var(--cafe-oscuro);
+            margin-bottom: 20px;
+        }
+
+        p.subtitle {
+            font-style: italic;
+            font-family: 'Playfair Display', serif;
+            color: var(--cafe-medio);
+            font-size: 1.1rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background: var(--blanco);
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(92, 75, 65, 0.05);
+            border: 1px solid rgba(212, 195, 179, 0.3);
+            text-align: center;
+        }
+
+        /* Estilos de Formularios y Botones */
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--cafe-medio);
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--cafe-claro);
+            background-color: var(--bg-beige);
+            border-radius: 12px;
+            font-size: 1rem;
+            color: var(--cafe-oscuro);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            border-color: var(--cafe-medio);
+            box-shadow: 0 0 0 3px rgba(163, 138, 117, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--cafe-medio), var(--cafe-oscuro));
+            color: var(--blanco);
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+            box-shadow: 0 4px 15px rgba(92, 75, 65, 0.2);
+        }
+
+        button:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        button.secondary {
+            background: transparent;
+            color: var(--cafe-medio);
+            border: 1px solid var(--cafe-medio);
+            box-shadow: none;
+            margin-top: 15px;
+        }
+
+        /* Cuadrícula de Corazones */
+        .grid-loyalty {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .slot {
+            aspect-ratio: 1;
+            background-color: var(--card-beige);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: all 0.3s ease;
+            border: 1px dashed var(--cafe-claro);
+        }
+
+        .slot.active {
+            background-color: var(--blanco);
+            border: 1px solid var(--cafe-claro);
+        }
+
+        .heart-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: popIn 0.3s ease-out forwards;
+        }
+
+        .heart-icon {
+            width: 95%;
+            height: 95%;
+            fill: var(--card-beige); /* Corazón beige */
+            filter: drop-shadow(0px 2px 4px rgba(92, 75, 65, 0.1));
+        }
+
+        .heart-text {
+            position: absolute;
+            font-size: 7px;
+            font-weight: 600;
+            color: var(--cafe-oscuro); /* Texto oscuro para que se lea sobre el beige */
+            text-align: center;
+            line-height: 8px;
+            width: 80%;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            pointer-events: none;
+        }
+
+        .slot-number {
+            font-size: 0.9rem;
+            color: var(--cafe-medio);
+            font-weight: 300;
+        }
+
+        /* Barra de Progreso */
+        .progress-container {
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .progress-bar-bg {
+            background-color: var(--card-beige);
+            border-radius: 10px;
+            height: 8px;
+            width: 100%;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, var(--cafe-claro), var(--cafe-medio));
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .status-text {
+            font-size: 0.85rem;
+            color: var(--cafe-medio);
+            font-style: italic;
+        }
+
+        /* Panel de Administración */
+        .admin-container {
+            max-width: 700px;
+            width: 100%;
+        }
+
+        .client-list {
+            margin-top: 30px;
+            text-align: left;
+        }
+
+        .client-card {
+            background: var(--blanco);
+            border: 1px solid var(--cafe-claro);
+            padding: 15px;
+            border-radius: 14px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(92, 75, 65, 0.02);
+        }
+
+        .client-info h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: var(--cafe-oscuro);
+        }
+
+        .client-info p {
+            font-size: 0.8rem;
+            color: var(--cafe-medio);
+            margin-top: 2px;
+        }
+
+        .client-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-sm {
+            padding: 8px 12px;
+            font-size: 0.8rem;
+            border-radius: 8px;
+            width: auto;
+            box-shadow: none;
+        }
+
+        .btn-wa {
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            color: white;
+            border: none;
+        }
+        .btn-wa:hover { opacity: 0.9; }
+
+        /* Vistas y Utilidades */
+        .view { display: none; }
+        .view.active { display: block; }
+        
+        .nav-admin {
+            margin-top: 25px;
+            font-size: 0.85rem;
+            color: var(--cafe-medio);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.7); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Niña Bonita</h1>
+        <p class="subtitle">Studio</p>
+    </header>
+
+    <div id="view-login" class="container view active">
+        <h2>Tu Tarjeta de Fidelidad</h2>
+        <div class="form-group" style="margin-top: 25px;">
+            <label for="client-code">Ingresa tu código único de 4 dígitos</label>
+            <input type="text" id="client-code" maxlength="4" placeholder="Ej. 1234" style="text-align: center; letter-spacing: 5px; font-weight: bold;">
+        </div>
+        <button onclick="checkClientCode()">Ver mis visitas</button>
+        <div class="nav-admin" onclick="switchView('view-admin-login')">Acceso Administración</div>
+    </div>
+
+    <div id="view-card" class="container view">
+        <h2 id="welcome-name">¡Hola, Princesa!</h2>
+        <p style="font-size: 0.9rem; color: var(--cafe-medio);">Cada visita te acerca a premios especiales ✨</p>
+        
+        <div class="grid-loyalty" id="loyalty-grid">
+            </div>
+
+        <div class="progress-container">
+            <div style="display: flex; justify-content: space-between;">
+                <span class="status-text" id="visitas-count">0 de 10 visitas</span>
+                <span class="status-text" id="benefit-text">Próximo logro: 10% OFF</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progress-fill"></div>
+            </div>
+        </div>
+
+        <button class="secondary" onclick="switchView('view-login')">Cerrar Sesión</button>
+    </div>
+
+    <div id="view-admin-login" class="container view">
+        <h2>Panel Privado</h2>
+        <div class="form-group" style="margin-top: 25px;">
+            <label for="admin-pass">Contraseña de Acceso</label>
+            <input type="password" id="admin-pass" placeholder="••••">
+        </div>
+        <button onclick="checkAdminPass()">Ingresar</button>
+        <button class="secondary" onclick="switchView('view-login')">Volver al Inicio</button>
+    </div>
+
+    <div id="view-admin-dashboard" class="container admin-container view">
+        <h2>Panel de Control</h2>
+        <p class="subtitle" style="margin-bottom: 30px;">Gestión de Clientas de Niña Bonita Studio</p>
+
+        <div class="container" style="max-width:100%; padding:20px; background: var(--bg-beige); border: 1px solid var(--cafe-claro); margin-bottom: 30px;">
+            <h3 style="font-family:'Playfair Display', serif; margin-bottom: 15px; font-size: 1.3rem;">Registrar Nueva Clienta</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="form-group">
+                    <label>Nombre Completo</label>
+                    <input type="text" id="new-name" placeholder="Ej. María López">
+                </div>
+                <div class="form-group">
+                    <label>Código Único (4 dígitos)</label>
+                    <input type="text" id="new-code" maxlength="4" placeholder="Ej. 1010">
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="form-group">
+                    <label>Cumpleaños</label>
+                    <input type="date" id="new-birthday">
+                </div>
+                <div class="form-group">
+                    <label>WhatsApp (con código de país)</label>
+                    <input type="tel" id="new-phone" placeholder="Ej. 521234567890">
+                </div>
+            </div>
+            <button onclick="createNewClient()">Crear Tarjeta</button>
+        </div>
+
+        <div class="client-list">
+            <h3 style="font-family:'Playfair Display', serif; margin-bottom: 15px; font-size: 1.3rem;">Clientas Activas y Progreso</h3>
+            <div id="clients-container">
+                </div>
+        </div>
+
+        <button class="secondary" onclick="switchView('view-login')">Salir de Admin</button>
+    </div>
+
+    <svg style="display: none;">
+        <g id="heart-shape">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </g>
+    </svg>
+
+    <script>
+        // --- BASE DE DATOS LOCAL (SIMULADA EN LOCALSTORAGE) ---
+        let clients = JSON.parse(localStorage.getItem('nina_bonita_clients')) || [
+            { code: "1111", name: "Sofía Galván", visits: 5, birthday: "1998-05-12", phone: "521234567890" },
+            { code: "2222", name: "Valentina Román", visits: 9, birthday: "2000-10-23", phone: "521098765432" }
+        ];
+
+        function saveToStorage() {
+            localStorage.setItem('nina_bonita_clients', JSON.stringify(clients));
+        }
+
+        // --- NAVEGACIÓN ENTRE VISTAS ---
+        function switchView(viewId) {
+            document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            
+            if(viewId === 'view-admin-dashboard') {
+                renderAdminDashboard();
+            }
+        }
+
+        // --- LÓGICA DE CLIENTE ---
+        function checkClientCode() {
+            const codeInput = document.getElementById('client-code').value.trim();
+            const client = clients.find(c => c.code === codeInput);
+
+            if (client) {
+                document.getElementById('welcome-name').innerText = `¡Hola, ${client.name.split(' ')[0]}! 💖`;
+                renderLoyaltyGrid(client.visits);
+                switchView('view-card');
+                document.getElementById('client-code').value = ''; 
+            } else {
+                alert('El código ingresado no existe. Solicita tu código en el estudio. ✨');
+            }
+        }
+
+        function renderLoyaltyGrid(visits) {
+            const grid = document.getElementById('loyalty-grid');
+            grid.innerHTML = '';
+            
+            for (let i = 1; i <= 10; i++) {
+                const slot = document.createElement('div');
+                slot.className = `slot ${i <= visits ? 'active' : ''}`;
+                
+                if (i <= visits) {
+                    slot.innerHTML = `
+                        <div class="heart-container">
+                            <svg class="heart-icon" viewBox="0 0 24 24">
+                                <use href="#heart-shape"></use>
+                            </svg>
+                            <div class="heart-text">Niña<br>Bonita</div>
+                        </div>
+                    `;
+                } else {
+                    slot.innerHTML = `<span class="slot-number">${i}</span>`;
+                }
+                grid.appendChild(slot);
+            }
+
+            // Actualizar barra de progreso e info de logros
+            const percentage = (visits / 10) * 100;
+            document.getElementById('progress-fill').style.width = `${percentage}%`;
+            document.getElementById('visitas-count').innerText = `${visits} de 10 visitas`;
+
+            const benefitText = document.getElementById('benefit-text');
+            if (visits < 6) {
+                benefitText.innerText = "Próximo logro: 10% OFF (Visita 6)";
+            } else if (visits < 10) {
+                benefitText.innerText = "Próximo logro: 50% OFF (Visita 10)";
+            } else {
+                benefitText.innerText = "¡Felicidades! Completaste tu tarjeta 👑";
+            }
+        }
+
+        // --- LÓGICA DE ADMINISTRACIÓN ---
+        function checkAdminPass() {
+            const pass = document.getElementById('admin-pass').value;
+            if (pass === "0205") {
+                switchView('view-admin-dashboard');
+                document.getElementById('admin-pass').value = ''; 
+            } else {
+                alert('Contraseña incorrecta ❌');
+            }
+        }
+
+        function createNewClient() {
+            const name = document.getElementById('new-name').value.trim();
+            const code = document.getElementById('new-code').value.trim();
+            const birthday = document.getElementById('new-birthday').value;
+            const phone = document.getElementById('new-phone').value.trim();
+
+            if (!name || !code || !phone) {
+                alert('Por favor rellena los datos principales (Nombre, Código y WhatsApp).');
+                return;
+            }
+
+            if (clients.some(c => c.code === code)) {
+                alert('Este código ya está asignado a otra clienta.');
+                return;
+            }
+
+            clients.push({ code, name, visits: 0, birthday, phone });
+            saveToStorage();
+            renderAdminDashboard();
+
+            // Limpiar formulario
+            document.getElementById('new-name').value = '';
+            document.getElementById('new-code').value = '';
+            document.getElementById('new-birthday').value = '';
+            document.getElementById('new-phone').value = '';
+            
+            alert('¡Clienta registrada con éxito! ✨');
+        }
+
+        function addVisit(code) {
+            const client = clients.find(c => c.code === code);
+            if (client) {
+                if (client.visits >= 10) {
+                    client.visits = 1;
+                } else {
+                    client.visits++;
+                }
+                saveToStorage();
+                renderAdminDashboard();
+            }
+        }
+
+        function sendWhatsApp(code, type) {
+            const client = clients.find(c => c.code === code);
+            if (!client) return;
+
+            let message = "";
+            if (type === 6) {
+                message = `¡Hola, princesa! 💖 Paso por aquí para darte una noticia que te va a encantar. ¡Ya completaste tu 6ª visita con nosotros! ✨🌸 Como amamos consentirte y que tus manos siempre luzcan impecables, te has ganado un 10% de descuento en tu próxima cita. 💅✨ ¡Gracias por traer tanto brillo a nuestro estudio! Reserva tu espacio y sigamos creando diseños increíbles juntos. ✨🌷`;
+            } else if (type === 10) {
+                message = `¡Hola, hermosa! 🎉 ¡No puedo creer que ya llegamos a tu 10ª visita! Eres oficialmente una de nuestras clientas favoritas y queremos celebrarlo por lo alto. 👑✨ Por ser tan fiel y especial, ¡tu próxima cita tiene un 50% de DESCUENTO! 💖🎀 Sí, ¡a mitad de precio para que luzcas unas uñas de impacto! 💅✨ ¡Te esperamos con muchas ganas para consentirte como la reina que eres!`;
+            }
+
+            const urlEncodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/${client.phone}?text=${urlEncodedMessage}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        function renderAdminDashboard() {
+            const container = document.getElementById('clients-container');
+            container.innerHTML = '';
+
+            if(clients.length === 0) {
+                container.innerHTML = '<p style="color:var(--cafe-medio); text-align:center;">No hay clientas registradas aún.</p>';
+                return;
+            }
+
+            clients.forEach(client => {
+                const card = document.createElement('div');
+                card.className = 'client-card';
+
+                let bdayText = client.birthday ? `🎂 ${client.birthday.split('-').reverse().join('/')}` : '🎂 No asignado';
+
+                let whatsappBtnHtml = '';
+                if (client.visits === 6) {
+                    whatsappBtnHtml = `<button class="btn-sm btn-wa" onclick="sendWhatsApp('${client.code}', 6)">🎁 Enviar 10% OFF</button>`;
+                } else if (client.visits === 10) {
+                    whatsappBtnHtml = `<button class="btn-sm btn-wa" onclick="sendWhatsApp('${client.code}', 10)">👑 Enviar 50% OFF</button>`;
+                }
+
+                card.innerHTML = `
+                    <div class="client-info">
+                        <h4>${client.name} <span style="font-size:0.8rem; font-weight:300; color:var(--cafe-medio);">(${client.code})</span></h4>
+                        <p>Visitas: <strong>${client.visits}/10</strong> | Tel: ${client.phone}</p>
+                        <p style="font-size:0.75rem;">${bdayText}</p>
+                    </div>
+                    <div class="client-actions">
+                        ${whatsappBtnHtml}
+                        <button class="btn-sm" onclick="addVisit('${client.code}')">+ Visita</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
